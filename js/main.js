@@ -23,17 +23,29 @@
   // ---------- Lightbox for analysis frames ----------
   const dlg = document.querySelector(".lightbox");
   if (dlg && dlg.showModal) {
-    const dImg = dlg.querySelector("img"), dCap = dlg.querySelector(".lightbox-cap");
+    const dImg = dlg.querySelector("img"), dVid = dlg.querySelector("video"), dCap = dlg.querySelector(".lightbox-cap");
     document.querySelectorAll(".shot-open").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const img = btn.querySelector("img");
-        dImg.src = img.currentSrc || img.src; dImg.alt = img.alt;
+        const img = btn.querySelector("img"), src = btn.dataset.video;
+        dImg.hidden = !!src; dVid.hidden = !src;
+        if (src) { dVid.src = src; dVid.play().catch(() => {}); }
+        else { dImg.src = img.currentSrc || img.src; dImg.alt = img.alt; }
         dCap.textContent = btn.closest(".shot").querySelector(".shot-cap").textContent;
         dlg.showModal();
       });
     });
+    dlg.addEventListener("close", () => { dVid.pause(); dVid.removeAttribute("src"); dVid.load(); });
     dlg.querySelector(".lightbox-close").addEventListener("click", () => dlg.close());
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  }
+
+  // ---------- Inline highlights video: plays only while on screen ----------
+  const reelVid = document.querySelector(".shot--video video");
+  if (reelVid && "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { reelVid.preload = "auto"; reelVid.play().catch(() => {}); }
+      else reelVid.pause();
+    }, { threshold: 0.35 }).observe(reelVid);
   }
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
