@@ -168,7 +168,8 @@ ol, ul { list-style: none; }
 @media (max-width: 860px) {
   .hero { min-height: 0; height: 100svh; max-height: 900px; }
   .hero-line { font-size: 19.5vw; }
-  .hero-line--back  { top: 37%; }
+  /* never lower than the bottom of the passing move on the pitch above */
+  .hero-line--back  { top: max(37%, calc(62vw + 12px)); }
   .hero-line--front { top: 67%; }
   .hero-photo { height: 60%; }
   .hero-pitch { display: none; }

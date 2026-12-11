@@ -126,7 +126,7 @@
       const svg = document.querySelector(".hero-pitch--mobile");
       if (!svg) return;
       const pass = svg.querySelector(".pass"), ball = svg.querySelector(".ball");
-      const pts = [[60, 300], [150, 236], [290, 262], [214, 128]];
+      const pts = [[60, 232], [150, 182], [290, 202], [214, 98]];
       const len = pass.getTotalLength();
       gsap.set(pass, { strokeDasharray: `6 7`, attr: { "stroke-dashoffset": 0 } });
       gsap.from(svg.querySelectorAll(".mates circle, .opp circle"), {
