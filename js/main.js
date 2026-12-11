@@ -145,12 +145,12 @@
       pass.setAttribute("mask", `url(#${clipId})`);
 
       const loop = gsap.timeline({ repeat: -1, repeatDelay: 1.2, delay: 1.8 });
-      loop.set(ball, { attr: { cx: pts[0][0], cy: pts[0][1] } }).set(mpath, { strokeDashoffset: len });
+      loop.set(ball, { attr: { x: pts[0][0], y: pts[0][1] } }).set(mpath, { strokeDashoffset: len });
       let acc = 0;
       for (let i = 1; i < pts.length; i++) {
         const seg = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
         acc += seg;
-        loop.to(ball, { attr: { cx: pts[i][0], cy: pts[i][1] }, duration: 0.7, ease: "power2.inOut" }, ">0.35")
+        loop.to(ball, { attr: { x: pts[i][0], y: pts[i][1] }, duration: 0.7, ease: "power2.inOut" }, ">0.35")
             .to(mpath, { strokeDashoffset: len - acc, duration: 0.7, ease: "power2.inOut" }, "<");
       }
       loop.to([pass, ball], { opacity: 0, duration: 0.5 }, "+=1.4")
