@@ -1,0 +1,4 @@
+preview/
+.claude/
+*.md
+.DS_Store
