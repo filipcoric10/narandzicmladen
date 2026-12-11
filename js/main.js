@@ -1,6 +1,19 @@
 /* Mladen Narandžić · interactions
    Content is fully visible without JS; animations only start once GSAP loads. */
 (function () {
+  // ---------- No single word on the last line: bind the last two words ----------
+  document.querySelectorAll("main p, main li, main dd, main h2, main h3, .hero-meta span, footer p").forEach((el) => {
+    if (el.matches("[data-reveal-words]")) return;
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = []; let n;
+    while ((n = tw.nextNode())) if (n.data.trim()) nodes.push(n);
+    const last = nodes[nodes.length - 1];
+    if (!last) return;
+    const words = el.textContent.trim().split(/\s+/);
+    if (words.length < 3) return;
+    if (/\S\s+\S+\s*$/.test(last.data)) last.data = last.data.replace(/\s+(\S+\s*)$/, "\u00a0$1");
+  });
+
   const nav = document.querySelector(".nav");
   const toggle = document.querySelector(".nav-toggle");
   const links = document.getElementById("nav-links");
@@ -91,7 +104,7 @@
       });
     }
 
-    const pitch = gsap.utils.toArray(".hero-pitch .draw");
+    const pitch = gsap.utils.toArray(".hero-pitch .draw").filter((el) => el.closest("svg").getClientRects().length);
     pitch.forEach((el) => {
       const len = el.getTotalLength();
       gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
@@ -101,11 +114,53 @@
     tl.to(pitch, { strokeDashoffset: 0, duration: 1.6, ease: "power2.inOut", stagger: 0.15 }, 0)
       .from(".hero-pitch .spot", { scale: 0, transformOrigin: "50% 50%", duration: 0.5 }, 0.9);
     chars.forEach((set, i) => {
-      tl.from(set, { yPercent: 110, duration: 1.1, stagger: 0.045 }, 0.15 + i * 0.25);
+      tl.from(set, { yPercent: 110, duration: 1.1, stagger: 0.045,
+        onComplete: () => lines[i].classList.add("is-revealed") }, 0.15 + i * 0.25);
     });
     tl.from(".hero-photo", { yPercent: 12, autoAlpha: 0, duration: 1.4 }, 0.35)
       .from(".hero-foot > *, .hero-scroll", { y: 20, autoAlpha: 0, duration: 0.9, stagger: 0.1 }, 1.0)
       .from(".nav", { y: -20, autoAlpha: 0, duration: 0.8, clearProps: "transform" }, 0.9);
+
+    // Phone: a short attacking move plays on loop across the half-pitch
+    mm.add("(max-width: 860px)", () => {
+      const svg = document.querySelector(".hero-pitch--mobile");
+      if (!svg) return;
+      const pass = svg.querySelector(".pass"), ball = svg.querySelector(".ball");
+      const pts = [[60, 300], [150, 236], [290, 262], [214, 128]];
+      const len = pass.getTotalLength();
+      gsap.set(pass, { strokeDasharray: `6 7`, attr: { "stroke-dashoffset": 0 } });
+      gsap.from(svg.querySelectorAll(".mates circle, .opp circle"), {
+        scale: 0, transformOrigin: "50% 50%", duration: 0.5, stagger: 0.06, ease: "back.out(2)", delay: 1.2
+      });
+      // reveal the pass line with a mask-like clip that follows the ball
+      const clipId = "passClip";
+      const ns = "http://www.w3.org/2000/svg";
+      const defs = document.createElementNS(ns, "defs");
+      const mask = document.createElementNS(ns, "mask"); mask.id = clipId;
+      const mpath = document.createElementNS(ns, "path");
+      mpath.setAttribute("d", pass.getAttribute("d"));
+      mpath.setAttribute("fill", "none"); mpath.setAttribute("stroke", "#fff"); mpath.setAttribute("stroke-width", "8");
+      mpath.style.strokeDasharray = len; mpath.style.strokeDashoffset = len;
+      mask.appendChild(mpath); defs.appendChild(mask); svg.prepend(defs);
+      pass.setAttribute("mask", `url(#${clipId})`);
+
+      const loop = gsap.timeline({ repeat: -1, repeatDelay: 1.2, delay: 1.8 });
+      loop.set(ball, { attr: { cx: pts[0][0], cy: pts[0][1] } }).set(mpath, { strokeDashoffset: len });
+      let acc = 0;
+      for (let i = 1; i < pts.length; i++) {
+        const seg = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        acc += seg;
+        loop.to(ball, { attr: { cx: pts[i][0], cy: pts[i][1] }, duration: 0.7, ease: "power2.inOut" }, ">0.35")
+            .to(mpath, { strokeDashoffset: len - acc, duration: 0.7, ease: "power2.inOut" }, "<");
+      }
+      loop.to([pass, ball], { opacity: 0, duration: 0.5 }, "+=1.4")
+          .set([pass, ball], { opacity: 1 });
+      // opponents shift across as the ball travels
+      const opp = gsap.to(svg.querySelectorAll(".opp circle"), {
+        x: 14, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.15
+      });
+      return () => { loop.kill(); opp.kill(); pass.removeAttribute("mask"); defs.remove(); };
+    });
 
     // Scroll: name lines drift apart, photo sinks slower than the page
     mm.add("(min-width: 861px)", () => {
@@ -121,6 +176,14 @@
   const lead = document.querySelector("[data-reveal-words]");
   if (lead && window.SplitText) {
     const words = new SplitText(lead, { type: "words" }).words;
+    // keep the last two words together so the final line never holds a single word
+    if (words.length > 2) {
+      const a = words[words.length - 2], b = words[words.length - 1];
+      const keep = document.createElement("span");
+      keep.style.whiteSpace = "nowrap";
+      a.parentNode.insertBefore(keep, a);
+      let n = a; while (n) { const next = n.nextSibling; keep.appendChild(n); if (n === b) break; n = next; }
+    }
     gsap.fromTo(words, { opacity: 0.2 }, {
       opacity: 1, stagger: 0.1, ease: "none",
       scrollTrigger: { trigger: lead, start: "top 80%", end: "bottom 45%", scrub: true }
@@ -208,7 +271,7 @@
     });
     gsap.utils.toArray(".timeline-item").forEach((item) => {
       gsap.from(item, {
-        x: 30, autoAlpha: 0, duration: 0.9, ease: "power3.out",
+        y: 30, autoAlpha: 0, duration: 0.9, ease: "power3.out",
         scrollTrigger: { trigger: item, start: "top 82%" }
       });
     });
