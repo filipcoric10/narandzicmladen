@@ -175,10 +175,10 @@ ol, ul { list-style: none; }
   .hero-pitch { display: none; }
   .hero-pitch--mobile { display: block; stroke-width: 2; stroke: rgba(155, 224, 184, .32); }
   .hero-pitch--mobile .spot { fill: rgba(155, 224, 184, .5); }
-  .hero-pitch--mobile .pass { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 7; opacity: .85; }
+  .hero-pitch--mobile .passes line { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 7; opacity: .85; }
   .hero-pitch--mobile .mates circle { fill: var(--accent); stroke: none; }
   .hero-pitch--mobile .opp circle { fill: var(--bg); stroke: rgba(238, 243, 238, .7); stroke-width: 2; }
-  .hero-pitch--mobile .ball { font-size: 10px; text-anchor: middle; dominant-baseline: central; stroke: none; fill: #fff; }
+  .hero-pitch--mobile .ball text { font-size: 10px; text-anchor: middle; dominant-baseline: central; stroke: none; fill: #fff; }
   .hero-foot { bottom: 76px; }
   .hero-role { display: none; }
   .hero-tagline { text-shadow: 0 1px 12px rgba(0,0,0,.8); }

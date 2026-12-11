@@ -125,41 +125,34 @@
     mm.add("(max-width: 860px)", () => {
       const svg = document.querySelector(".hero-pitch--mobile");
       if (!svg) return;
-      const pass = svg.querySelector(".pass"), ball = svg.querySelector(".ball");
+      const ball = svg.querySelector(".ball");
+      const lines = gsap.utils.toArray(svg.querySelectorAll(".passes line"));
       const pts = [[60, 232], [150, 182], [290, 202], [214, 98]];
-      const len = pass.getTotalLength();
-      gsap.set(pass, { strokeDasharray: `6 7`, attr: { "stroke-dashoffset": 0 } });
-      gsap.from(svg.querySelectorAll(".mates circle, .opp circle"), {
-        scale: 0, transformOrigin: "50% 50%", duration: 0.5, stagger: 0.06, ease: "back.out(2)", delay: 1.2
-      });
-      // reveal the pass line with a mask-like clip that follows the ball
-      const clipId = "passClip";
-      const ns = "http://www.w3.org/2000/svg";
-      const defs = document.createElementNS(ns, "defs");
-      const mask = document.createElementNS(ns, "mask"); mask.id = clipId;
-      const mpath = document.createElementNS(ns, "path");
-      mpath.setAttribute("d", pass.getAttribute("d"));
-      mpath.setAttribute("fill", "none"); mpath.setAttribute("stroke", "#fff"); mpath.setAttribute("stroke-width", "8");
-      mpath.style.strokeDasharray = len; mpath.style.strokeDashoffset = len;
-      mask.appendChild(mpath); defs.appendChild(mask); svg.prepend(defs);
-      pass.setAttribute("mask", `url(#${clipId})`);
+      const figures = svg.querySelectorAll(".mates circle, .opp circle");
+      const collapse = () => lines.forEach((l, i) => gsap.set(l, { attr: { x2: pts[i][0], y2: pts[i][1] } }));
 
-      const loop = gsap.timeline({ repeat: -1, repeatDelay: 1.2, delay: 1.8 });
-      loop.set(ball, { attr: { x: pts[0][0], y: pts[0][1] } }).set(mpath, { strokeDashoffset: len });
-      let acc = 0;
+      // ball and players appear together
+      collapse();
+      gsap.set(ball, { x: pts[0][0], y: pts[0][1], autoAlpha: 0 });
+      gsap.from(figures, { scale: 0, transformOrigin: "50% 50%", duration: 0.5, stagger: 0.06, ease: "back.out(2)", delay: 1.2 });
+      gsap.to(ball, { autoAlpha: 1, duration: 0.4, delay: 1.2 });
+
+      // each pass: the ball travels and its dashed line grows behind it; all lines stay until the move ends
+      const loop = gsap.timeline({ repeat: -1, repeatDelay: 0.8, delay: 2.2 });
+      loop.add(() => {}).set(lines, { autoAlpha: 1 });
       for (let i = 1; i < pts.length; i++) {
-        const seg = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-        acc += seg;
-        loop.to(ball, { attr: { x: pts[i][0], y: pts[i][1] }, duration: 0.7, ease: "power2.inOut" }, ">0.35")
-            .to(mpath, { strokeDashoffset: len - acc, duration: 0.7, ease: "power2.inOut" }, "<");
+        loop.to(ball, { x: pts[i][0], y: pts[i][1], duration: 0.7, ease: "power2.inOut" }, ">0.35")
+            .to(lines[i - 1], { attr: { x2: pts[i][0], y2: pts[i][1] }, duration: 0.7, ease: "power2.inOut" }, "<");
       }
-      loop.to([pass, ball], { opacity: 0, duration: 0.5 }, "+=1.4")
-          .set([pass, ball], { opacity: 1 });
+      loop.to([lines, ball], { autoAlpha: 0, duration: 0.5 }, "+=1.4")
+          .add(collapse)
+          .set(ball, { x: pts[0][0], y: pts[0][1] })
+          .to(ball, { autoAlpha: 1, duration: 0.3 });
       // opponents shift across as the ball travels
       const opp = gsap.to(svg.querySelectorAll(".opp circle"), {
         x: 14, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.15
       });
-      return () => { loop.kill(); opp.kill(); pass.removeAttribute("mask"); defs.remove(); };
+      return () => { loop.kill(); opp.kill(); };
     });
 
     // Scroll: name lines drift apart, photo sinks slower than the page

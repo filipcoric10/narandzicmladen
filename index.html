@@ -57,7 +57,11 @@
         <circle class="spot" cx="200" cy="104" r="3"/>
         <circle class="spot" cx="200" cy="640" r="4"/>
       </g>
-      <path class="pass" d="M60 232 L150 182 L290 202 L214 98"/>
+      <g class="passes">
+        <line x1="60" y1="232" x2="150" y2="182"/>
+        <line x1="150" y1="182" x2="290" y2="202"/>
+        <line x1="290" y1="202" x2="214" y2="98"/>
+      </g>
       <g class="opp">
         <circle cx="120" cy="146" r="8"/><circle cx="235" cy="160" r="8"/>
         <circle cx="320" cy="168" r="8"/><circle cx="178" cy="84" r="8"/>
@@ -66,7 +70,7 @@
         <circle cx="60" cy="232" r="8"/><circle cx="150" cy="182" r="8"/>
         <circle cx="290" cy="202" r="8"/><circle cx="214" cy="98" r="8"/>
       </g>
-      <text class="ball" x="60" y="232">⚽</text>
+      <g class="ball" transform="translate(60 232)"><text x="0" y="0">⚽</text></g>
     </svg>
 
     <h1 class="hero-name" aria-label="Mladen Narandžić">
