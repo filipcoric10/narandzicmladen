@@ -1,6 +1,10 @@
 /* Mladen Narandžić · interactions
    Content is fully visible without JS; animations only start once GSAP loads. */
 (function () {
+  const t0 = document.documentElement.lang.startsWith("sr")
+    ? { copied: "Mejl adresa je kopirana", kickOff: "Početak" }
+    : { copied: "Email address copied", kickOff: "Kick-off" };
+
   // ---------- No single word on the last line: bind the last two words ----------
   document.querySelectorAll("main p, main li, main dd, main h2, main h3, .hero-meta span, footer p").forEach((el) => {
     if (el.matches("[data-reveal-words]")) return;
@@ -27,6 +31,15 @@
   toggle.addEventListener("click", () => setMenu(toggle.getAttribute("aria-expanded") !== "true"));
   links.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+
+  // ---------- Language switch: open the other version at the section being read ----------
+  document.querySelectorAll(".lang a:not([aria-current])").forEach((a) => {
+    const base = a.getAttribute("href");
+    a.addEventListener("click", () => {
+      const read = [...document.querySelectorAll("main > section[id]")].filter((s) => s.getBoundingClientRect().top < window.innerHeight / 2).pop();
+      a.setAttribute("href", base + (read ? "#" + read.id : ""));
+    });
+  });
 
   // ---------- Nav background after scrolling ----------
   const onScroll = () => nav.classList.toggle("is-scrolled", window.scrollY > 40);
@@ -59,6 +72,28 @@
       if (e.isIntersecting) { reelVid.preload = "auto"; reelVid.play().catch(() => {}); }
       else reelVid.pause();
     }, { threshold: 0.35 }).observe(reelVid);
+  }
+
+  // ---------- Contact: copy button, footer clock ----------
+  const copyBtn = document.querySelector(".contact-copy");
+  if (copyBtn) {
+    if (!navigator.clipboard) copyBtn.hidden = true;
+    const status = document.querySelector(".contact-status");
+    let timer;
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(copyBtn.dataset.copy).then(() => {
+        copyBtn.classList.add("is-done"); status.textContent = t0.copied;
+        clearTimeout(timer);
+        timer = setTimeout(() => { copyBtn.classList.remove("is-done"); status.textContent = ""; }, 2000);
+      }).catch(() => {});
+    });
+  }
+  const clock = document.querySelector(".footer-clock");
+  if (clock) {
+    const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Belgrade" });
+    const tick = () => { clock.querySelector("time").textContent = fmt.format(new Date()); };
+    tick(); clock.hidden = false;
+    setInterval(tick, 10000);
   }
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -117,8 +152,15 @@
       tl.from(set, { yPercent: 110, duration: 1.1, stagger: 0.045,
         onComplete: () => lines[i].classList.add("is-revealed") }, 0.15 + i * 0.25);
     });
-    tl.from(".hero-photo", { yPercent: 12, autoAlpha: 0, duration: 1.4 }, 0.35)
-      .from(".hero-foot > *, .hero-scroll", { y: 20, autoAlpha: 0, duration: 0.9, stagger: 0.1 }, 1.0)
+    // Photo: waits until it is decoded, then rises softly. It moves on y; the scroll effect below uses yPercent,
+    // so the two never fight over the same value (that made the photo jump on the first scroll).
+    const photo = document.querySelector(".hero-photo");
+    const photoIn = gsap.timeline({ paused: true, delay: 0.25 })
+      .fromTo(photo, { y: 64, scale: 0.965, transformOrigin: "50% 100%" }, { y: 0, scale: 1, duration: 2, ease: "power3.out" }, 0)
+      .fromTo(photo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.3, ease: "sine.out" }, 0);
+    photo.decode().catch(() => {}).then(() => photoIn.play());
+
+    tl.from(".hero-foot > *, .hero-scroll", { y: 20, autoAlpha: 0, duration: 0.9, stagger: 0.1 }, 1.0)
       .from(".nav", { y: -20, autoAlpha: 0, duration: 0.8, clearProps: "transform" }, 0.9);
 
     // Phone: a short attacking move plays on loop across the half-pitch
@@ -160,7 +202,7 @@
       const st = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
       gsap.to(".hero-line--back", { xPercent: -14, scrollTrigger: st });
       gsap.to(".hero-line--front", { xPercent: 14, scrollTrigger: st });
-      gsap.to(".hero-photo", { yPercent: 10, scrollTrigger: st });
+      gsap.fromTo(".hero-photo", { yPercent: 0 }, { yPercent: 10, ease: "none", immediateRender: false, scrollTrigger: st });
       gsap.to(".hero-pitch", { scale: 1.15, transformOrigin: "50% 62%", scrollTrigger: st });
     });
   });
@@ -255,6 +297,71 @@
     });
   });
 
+  // ---------- Contact to footer: background goes dark, text turns white, footer slides over ----------
+  const contact = document.querySelector(".contact"), foot = document.querySelector(".footer");
+  if (contact && foot) {
+    contact.classList.add("is-sticky", "is-light");
+    // a section taller than the screen sticks once its bottom edge is reached
+    const setStick = () => contact.style.setProperty("--stick", Math.min(0, window.innerHeight - contact.offsetHeight) + "px");
+    const setTone = () => {
+      const start = window.innerHeight * 1.22;
+      contact.classList.toggle("is-light", foot.getBoundingClientRect().top > start);
+    };
+    new ResizeObserver(setStick).observe(contact);
+    window.addEventListener("resize", () => { setStick(); setTone(); });
+    window.addEventListener("scroll", setTone, { passive: true });
+    setStick(); setTone();
+  }
+
+  // ---------- Video coding panel: the match runs, events get tagged, counted and named ----------
+  const coding = document.querySelector(".coding");
+  if (coding) {
+    const $ = (q) => coding.querySelector(q);
+    const state = { m: 0 }, run = 10;
+    const tags = gsap.utils.toArray(coding.querySelectorAll(".coding-track i")).map((el) => {
+      const row = el.closest(".coding-row");
+      const mark = el.classList.contains("mark");
+      return { el, row, mark, at: +el.dataset.min, len: parseFloat(el.style.width) * 0.9, name: el.dataset.name || row.firstElementChild.textContent };
+    }).sort((a, b) => a.at - b.at || a.mark - b.mark);
+    const bars = tags.filter((t) => !t.mark).map((t) => t.el), marks = tags.filter((t) => t.mark).map((t) => t.el);
+    const goals = (done, team) => done.filter((t) => t.el.matches(".goal." + team)).length;
+    const counts = [...coding.querySelectorAll(".coding-row")].map((row) => ({ row, out: row.querySelector(".coding-count") }));
+    const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+    const draw = () => {
+      const done = tags.filter((t) => t.at <= state.m), last = done[done.length - 1];
+      put($(".coding-min"), Math.floor(state.m) + "'");
+      put($(".coding-score"), goals(done, "own") + "–" + goals(done, "opp"));
+      counts.forEach((c) => put(c.out, String(done.filter((t) => t.row === c.row).length)));
+      put($(".coding-now-tag"), last ? last.at + "' " + last.name : t0.kickOff);
+      put($(".coding-now-note"), last ? last.el.dataset.note : "");
+    };
+    const codingTl = gsap.timeline({ repeat: -1, repeatDelay: 0.3, paused: true });
+    codingTl.set(bars, { scaleX: 0, autoAlpha: 1 }, 0).set(marks, { scale: 0, autoAlpha: 1 }, 0)
+      .fromTo(coding.querySelector(".coding-playhead"), { left: "0%" }, { left: "100%", duration: run, ease: "none" }, 0)
+      .fromTo(state, { m: 0 }, { m: 90, duration: run, ease: "none", onUpdate: draw }, 0);
+    tags.forEach((t) => codingTl.to(t.el, t.mark
+      ? { scale: 1, duration: 0.4, ease: "back.out(2.5)" }
+      : { scaleX: 1, duration: (t.len / 90) * run, ease: "none" }, (t.at / 90) * run));
+    codingTl.to(tags.map((t) => t.el), { autoAlpha: 0, duration: 0.5 }, run + 3);
+    // wait at kick-off, start the moment the panel shows up, rewind once it is off screen
+    const kickOff = () => { codingTl.pause(0); gsap.set(bars, { scaleX: 0 }); gsap.set(marks, { scale: 0 }); state.m = 0; draw(); };
+    kickOff();
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) codingTl.play(); else kickOff(); }).observe(coding);
+  }
+
+  // ---------- Arriving with #section: the pinned samples add height, so land there once it is measured ----------
+  if (location.hash.length > 1) {
+    const land = () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target || target.matches(".hero")) return;
+      ScrollTrigger.refresh();
+      if (lenis) lenis.resize();
+      const y = target.getBoundingClientRect().top + window.scrollY - 70;
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+    };
+    if (document.readyState === "complete") land(); else window.addEventListener("load", land);
+  }
+
   // ---------- Timeline line grows with scroll ----------
   const timeline = document.querySelector(".timeline");
   if (timeline) {
@@ -270,12 +377,44 @@
     });
   }
 
+  // ---------- Testimonials: card rises, the frame gets drawn on, then the key words are marked ----------
+  gsap.utils.toArray(".quote").forEach((q) => {
+    const drawn = q.querySelector(".quote-frame-drawn");
+    const tl = gsap.timeline({ scrollTrigger: { trigger: q, start: "top 72%" } });
+    tl.from(q, { y: 40, autoAlpha: 0, duration: 0.9, ease: "power3.out" });
+    if (drawn) {
+      tl.fromTo(drawn, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.6, ease: "power2.inOut" }, 0.7)
+        .fromTo(q.querySelector(".quote-frame-edge"), { left: "0%" }, { left: "100%", duration: 1.6, ease: "power2.inOut" }, 0.7);
+    }
+    const sk = q.querySelector(".quote-sketch");
+    if (sk) {
+      const $ = (s) => sk.querySelectorAll(s);
+      const draw = (s, at, d) => { if ($(s).length) tl.from($(s), { strokeDashoffset: 1, autoAlpha: 0, duration: d, ease: "power2.inOut" }, at); };
+      const show = (s, at) => { if ($(s).length) tl.from($(s), { autoAlpha: 0, duration: 0.4 }, at); };
+      draw(".curve", 0.4, 1.3); show(".above", 1.2);
+      tl.from($(".pop"), { scale: 0, transformOrigin: "50% 100%", duration: 0.5, stagger: 0.05, ease: "back.out(1.7)" }, sk.querySelector(".curve") ? 1.5 : 0.4);
+      // the analysis builds up: back line, space behind it, the run, the pass
+      draw(".chain", 1.1, 0.8); draw(".zone-edge", 1.7, 0.8); show(".zone:not(.above)", 2.2);
+      draw(".run", 2.4, 0.7); show(".run-head", 3);
+      draw(".pass", 2.9, 0.8); show(".pass-head", 3.6);
+    }
+    q.querySelectorAll(".pen").forEach((pen, i) => {
+      const at = (drawn ? 1.9 : sk && sk.querySelector(".pass") ? 3.6 : 1.7) + i * 0.45, path = pen.querySelector("path");
+      if (path) tl.from(path, { strokeDashoffset: 1, autoAlpha: 0, duration: 0.8, ease: "power2.inOut" }, at);
+      else tl.from(pen, { backgroundSize: drawn ? "0% 3px" : "0% 2px", duration: 0.7, ease: "power2.inOut" }, at);
+    });
+  });
+
   // ---------- Credentials rows, contact ----------
+  gsap.from(".cred-key", {
+    y: 20, autoAlpha: 0, duration: 0.7, ease: "power3.out",
+    scrollTrigger: { trigger: ".cred-key", start: "top 88%" }
+  });
   gsap.from(".cred-row", {
     y: 20, autoAlpha: 0, duration: 0.7, stagger: 0.08, ease: "power3.out",
     scrollTrigger: { trigger: ".cred-table", start: "top 85%" }
   });
-  gsap.from(".contact > *", {
+  gsap.from(".contact-main > *", {
     y: 30, autoAlpha: 0, duration: 1, stagger: 0.12, ease: "power3.out",
     scrollTrigger: { trigger: ".contact", start: "top 75%" }
   });
