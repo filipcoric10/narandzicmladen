@@ -350,6 +350,7 @@ main > .about {
 .career-note { margin-top: 20px; max-width: 54ch; font-size: 16px; color: var(--muted); }
 @media (min-width: 861px) {
   .career-head { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: end; }
+  .career-line { display: block; white-space: nowrap; }
   .fold-row {
     grid-template-columns: 56px minmax(0, .9fr) minmax(0, 1.25fr) clamp(220px, 24vw, 340px);
     grid-template-areas: "num head body photo"; gap: clamp(20px, 3vw, 48px); padding: 28px 0;
