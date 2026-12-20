@@ -386,14 +386,28 @@
     });
   }
 
-  // ---------- Playing career: frames and photos scale at different speeds ----------
-  gsap.timeline({
-    defaults: { ease: "none" },
-    scrollTrigger: { trigger: ".career-trio", start: "top bottom", end: "center center", scrub: true }
-  })
-    .from(".trio--main", { scale: 0.78 }, 0)
-    .from(".trio--main img", { scale: 1.25 }, 0)
-    .from([".trio--strike img", ".trio--pass img"], { scale: 1.12 }, 0);
+  // ---------- Playing career: rows unfold one after another, like an accordion ----------
+  // Each row hinges on its top edge. A folded row takes no height, so the rows below it
+  // ride up and sit right under it; as it opens they slide down into place.
+  const foldRows = gsap.utils.toArray(".fold-row");
+  if (foldRows.length) {
+    const angles = foldRows.map(() => ({ a: -88 }));
+    const draw = () => {
+      let shift = 0;
+      foldRows.forEach((row, i) => {
+        const open = Math.cos(angles[i].a * Math.PI / 180), h = row.offsetHeight;
+        gsap.set(row, { y: shift, rotateX: angles[i].a, filter: `brightness(${0.5 + 0.5 * open})` });
+        shift -= h * (1 - open);
+      });
+    };
+    const fold = gsap.timeline({
+      defaults: { ease: "power1.inOut", duration: 1 },
+      onUpdate: draw,
+      scrollTrigger: { trigger: ".career-fold", start: "top 80%", end: "bottom 70%", scrub: 0.6, onRefresh: draw }
+    });
+    angles.forEach((ang, i) => fold.to(ang, { a: 0 }, i * 0.7));
+    draw();
+  }
 
   // ---------- Testimonials: card rises, the frame gets drawn on, then the key words are marked ----------
   gsap.utils.toArray(".quote").forEach((q) => {

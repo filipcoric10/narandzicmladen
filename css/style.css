@@ -319,22 +319,27 @@ main > .about {
   .credentials { position: sticky; top: 110px; }
 }
 
-/* Playing career: three photos edge to edge, the middle one grows on scroll */
+/* Playing career: folding rows. Each period is a row with its photo on the right;
+   on scroll the rows unfold one by one from a folded stack, like pages of a match file. */
 .career { position: relative; z-index: 1; background: var(--bg); }
 .career.is-sticky { position: sticky; top: var(--stick, 0px); }
 .career h2 { font-size: clamp(32px, 4.4vw, 60px); }
 .career-head { display: grid; gap: 20px; }
 .career-lead { max-width: 52ch; }
-main > .career > .career-trio { max-width: none; margin: clamp(36px, 4.5vw, 64px) calc(-1 * var(--pad)); }
-.career-trio { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.trio { overflow: hidden; }
-.trio img { width: 100%; height: 100%; object-fit: cover; }
-.trio--main { order: -1; grid-column: 1 / -1; aspect-ratio: 1; }
-.trio--main img { object-position: 84% 50%; }
-.trio--strike, .trio--pass { aspect-ratio: 4 / 5; }
-.trio--strike img { object-position: 50% 60%; }
-.trio--pass img { object-position: 50% 50%; }
-.career-clubs { display: grid; gap: 36px; }
+.career-fold { margin-top: clamp(40px, 5vw, 72px); perspective: 1600px; perspective-origin: 50% 0; border-bottom: 1px solid var(--line); }
+.fold-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(104px, 30vw, 180px);
+  grid-template-areas: "num num" "head photo" "body body";
+  gap: 14px 20px; padding: 22px 0 28px; border-top: 1px solid var(--line);
+  background: var(--bg); transform-origin: 50% 0; backface-visibility: hidden;
+}
+.fold-num { grid-area: num; font: 600 14px/1 var(--display); letter-spacing: .08em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fold-head { grid-area: head; align-self: start; display: grid; gap: 10px; }
+.career .fold-title { color: var(--text); font: 800 clamp(34px, 4.6vw, 64px)/.95 var(--display); font-stretch: 72%; text-transform: uppercase; }
+.fold-when { font: 700 17px/1 var(--display); font-stretch: 88%; color: var(--accent); font-variant-numeric: tabular-nums; }
+.fold-body { grid-area: body; }
+.fold-photo { grid-area: photo; aspect-ratio: 1; overflow: hidden; border-radius: 6px; }
+.fold-photo img { width: 100%; height: 100%; object-fit: cover; }
 .career h3 { font-size: 18px; color: var(--accent); }
 .career-list { margin-top: 8px; }
 .career-list li { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); }
@@ -343,15 +348,14 @@ main > .career > .career-trio { max-width: none; margin: clamp(36px, 4.5vw, 64px
 .career-club { font-weight: 600; }
 .career-club small { display: block; font-size: 16px; font-weight: 400; line-height: 1.45; color: var(--muted); }
 .career-note { margin-top: 20px; max-width: 54ch; font-size: 16px; color: var(--muted); }
-@media (min-width: 600px) {
-  .career-trio { grid-template-columns: 1fr 1.55fr 1fr; gap: clamp(8px, 1vw, 16px); align-items: center; }
-  .trio--main { order: 0; grid-column: auto; aspect-ratio: 5 / 6; width: 100%; max-height: min(88svh, 860px); border-radius: 8px; }
-  .trio--strike { border-radius: 0 8px 8px 0; }
-  .trio--pass { border-radius: 8px 0 0 8px; }
-}
 @media (min-width: 861px) {
   .career-head { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: end; }
-  .career-clubs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); }
+  .fold-row {
+    grid-template-columns: 56px minmax(0, .9fr) minmax(0, 1.25fr) clamp(220px, 24vw, 340px);
+    grid-template-areas: "num head body photo"; gap: clamp(20px, 3vw, 48px); padding: 28px 0;
+  }
+  .fold-num { padding-top: 10px; }
+  .fold-photo { aspect-ratio: 4 / 3; }
 }
 
 /* Testimonials: a mint lead card with a frame that gets drawn on, two dark cards with a small sketch.
