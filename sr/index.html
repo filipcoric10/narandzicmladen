@@ -26,7 +26,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="../assets/mladen-cutout.png">
+  <link rel="preload" as="image" type="image/avif" href="../assets/mladen-cutout.avif" fetchpriority="high">
+  <!-- keep the hero hidden until its intro can start; if scripts are slow or blocked, show it anyway -->
+  <script>
+    (function (c) {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      c.add("intro");
+      setTimeout(function () { c.remove("intro"); }, 3500);
+    })(document.documentElement.classList);
+  </script>
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -90,8 +98,11 @@
       <span class="hero-line hero-line--front" aria-hidden="true">Narandžić</span>
     </h1>
 
-    <img class="hero-photo" src="../assets/mladen-cutout.png" width="762" height="1100"
+    <picture>
+      <source type="image/avif" srcset="../assets/mladen-cutout.avif">
+      <img class="hero-photo" src="../assets/mladen-cutout.png" width="762" height="1100"
          alt="Portret Mladena Narandžića" fetchpriority="high">
+    </picture>
 
     <div class="hero-foot">
       <p class="hero-meta hero-tagline">

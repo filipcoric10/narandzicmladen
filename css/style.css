@@ -155,8 +155,10 @@ ol, ul { list-style: none; }
   position: absolute; z-index: 2;
   left: 50%; bottom: 0; transform: translateX(-50%);
   height: min(81svh, 940px); width: auto; max-width: none;
-  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, .45));
+  will-change: transform, opacity;
 }
+
+.intro .hero > *, .intro .hero-line, .intro .nav { visibility: hidden; }
 
 .hero-foot {
   position: absolute; z-index: 4; left: var(--pad); right: var(--pad); bottom: clamp(24px, 5svh, 56px);

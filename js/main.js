@@ -97,7 +97,8 @@
   }
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || !window.gsap || !window.ScrollTrigger) return;
+  const root = document.documentElement;
+  if (reduce || !window.gsap || !window.ScrollTrigger) { root.classList.remove("intro"); return; }
 
   gsap.registerPlugin(ScrollTrigger, window.SplitText);
 
@@ -107,7 +108,6 @@
     lenis = new Lenis({ duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4) });
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
-    gsap.ticker.lagSmoothing(0);
 
     document.querySelectorAll('a[href^="#"]').forEach((a) => {
       a.addEventListener("click", (e) => {
@@ -123,7 +123,20 @@
   const mm = gsap.matchMedia();
 
   // ---------- Hero intro ----------
-  document.fonts.ready.then(() => {
+  // Starts only when the font, the photo and the page itself are ready (1.5 s at most), so nothing loads mid-animation.
+  // While it plays, a busy moment slows the motion down for a frame instead of making it skip ahead.
+  const photo = document.querySelector(".hero-photo");
+  const quiet = (p) => Promise.resolve(p).catch(() => {});
+  const loaded = new Promise((r) => document.readyState === "complete" ? r() : window.addEventListener("load", r, { once: true }));
+  Promise.race([
+    Promise.all([quiet(document.fonts.load('800 100px "Archivo"', "MLADENRŽIĆ")), quiet(photo.decode()), loaded]),
+    new Promise((r) => setTimeout(r, 1500))
+  ]).then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))).then(() => {
+    // the fallback in <head> has already shown the hero: leave it, do not hide it again
+    const intro = root.classList.contains("intro");
+    root.classList.remove("intro");
+    gsap.ticker.lagSmoothing(intro ? 50 : 0, 17);
+    if (intro) {
     const lines = gsap.utils.toArray(".hero-line");
     let chars = [];
     if (window.SplitText) {
@@ -145,23 +158,23 @@
       gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
     });
 
-    const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+    const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" }, onComplete: () => gsap.ticker.lagSmoothing(0) });
     tl.to(pitch, { strokeDashoffset: 0, duration: 1.6, ease: "power2.inOut", stagger: 0.15 }, 0)
       .from(".hero-pitch .spot", { scale: 0, transformOrigin: "50% 50%", duration: 0.5 }, 0.9);
     chars.forEach((set, i) => {
       tl.from(set, { yPercent: 110, duration: 1.1, stagger: 0.045,
         onComplete: () => lines[i].classList.add("is-revealed") }, 0.15 + i * 0.25);
     });
-    // Photo: waits until it is decoded, then rises softly. It moves on y; the scroll effect below uses yPercent,
+    // Photo rises softly. It moves on y; the scroll effect below uses yPercent,
     // so the two never fight over the same value (that made the photo jump on the first scroll).
-    const photo = document.querySelector(".hero-photo");
     const photoIn = gsap.timeline({ paused: true, delay: 0.25 })
       .fromTo(photo, { y: 64, scale: 0.965, transformOrigin: "50% 100%" }, { y: 0, scale: 1, duration: 2, ease: "power3.out" }, 0)
       .fromTo(photo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.3, ease: "sine.out" }, 0);
-    photo.decode().catch(() => {}).then(() => photoIn.play());
-
     tl.from(".hero-foot > *, .hero-scroll", { y: 20, autoAlpha: 0, duration: 0.9, stagger: 0.1 }, 1.0)
       .from(".nav", { y: -20, autoAlpha: 0, duration: 0.8, clearProps: "transform" }, 0.9);
+    // everything is set up and painted in its first position; start on a clean frame
+    requestAnimationFrame(() => requestAnimationFrame(() => { tl.play(); photoIn.play(); }));
+    }
 
     // Phone: a short attacking move plays on loop across the half-pitch
     mm.add("(max-width: 860px)", () => {
@@ -176,7 +189,7 @@
       // ball and players appear together
       collapse();
       gsap.set(ball, { x: pts[0][0], y: pts[0][1], autoAlpha: 0 });
-      gsap.from(figures, { scale: 0, transformOrigin: "50% 50%", duration: 0.5, stagger: 0.06, ease: "back.out(2)", delay: 1.2 });
+      if (intro) gsap.from(figures, { scale: 0, transformOrigin: "50% 50%", duration: 0.5, stagger: 0.06, ease: "back.out(2)", delay: 1.2 });
       gsap.to(ball, { autoAlpha: 1, duration: 0.4, delay: 1.2 });
 
       // each pass: the ball travels and its dashed line grows behind it; all lines stay until the move ends
