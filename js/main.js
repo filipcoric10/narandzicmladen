@@ -310,20 +310,16 @@
     });
   });
 
-  // ---------- Contact to footer: background goes dark, text turns white, footer slides over ----------
-  const contact = document.querySelector(".contact"), foot = document.querySelector(".footer");
-  if (contact && foot) {
-    contact.classList.add("is-sticky", "is-light");
+  // ---------- Last section to footer: the section stays put, the footer slides up over it ----------
+  const contact = document.querySelector(".contact"), last = document.querySelector(".career");
+  if (contact) contact.classList.add("is-light");
+  if (last) {
+    last.classList.add("is-sticky");
     // a section taller than the screen sticks once its bottom edge is reached
-    const setStick = () => contact.style.setProperty("--stick", Math.min(0, window.innerHeight - contact.offsetHeight) + "px");
-    const setTone = () => {
-      const start = window.innerHeight * 1.22;
-      contact.classList.toggle("is-light", foot.getBoundingClientRect().top > start);
-    };
-    new ResizeObserver(setStick).observe(contact);
-    window.addEventListener("resize", () => { setStick(); setTone(); });
-    window.addEventListener("scroll", setTone, { passive: true });
-    setStick(); setTone();
+    const setStick = () => last.style.setProperty("--stick", Math.min(0, window.innerHeight - last.offsetHeight) + "px");
+    new ResizeObserver(setStick).observe(last);
+    window.addEventListener("resize", setStick);
+    setStick();
   }
 
   // ---------- Video coding panel: the match runs, events get tagged, counted and named ----------
@@ -389,6 +385,15 @@
       });
     });
   }
+
+  // ---------- Playing career: frames and photos scale at different speeds ----------
+  gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: { trigger: ".career-trio", start: "top bottom", end: "center center", scrub: true }
+  })
+    .from(".trio--main", { scale: 0.78 }, 0)
+    .from(".trio--main img", { scale: 1.25 }, 0)
+    .from([".trio--strike img", ".trio--pass img"], { scale: 1.12 }, 0);
 
   // ---------- Testimonials: card rises, the frame gets drawn on, then the key words are marked ----------
   gsap.utils.toArray(".quote").forEach((q) => {
