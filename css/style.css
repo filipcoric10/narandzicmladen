@@ -367,8 +367,9 @@ ol, ul { list-style: none; }
 
 /* ---------- Portfolio zoom intro: analysis frames pop up, line up, and the middle one zooms into the hero ---------- */
 .pz { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background: var(--forest-deep); }
-.pz-grid { --w: clamp(120px, 22vw, 340px); display: grid; grid-template-columns: repeat(3, var(--w)); gap: calc(var(--w) * .06); will-change: transform; }
-.pz-tile { width: var(--w); aspect-ratio: 16 / 10; border-radius: 4px; overflow: hidden; will-change: transform, opacity; }
+.pz-grid { --w: clamp(120px, 22vw, 340px); display: grid; grid-template-columns: repeat(3, var(--w)); gap: calc(var(--w) * .06); }
+.pz-tile { width: var(--w); aspect-ratio: 16 / 10; border-radius: 4px; overflow: hidden; }
+/* no layer hints and no 3D transforms in the intro: the tiles are painted again at every size, so they stay sharp while they grow */
 .pz-tile svg { display: block; width: 100%; height: 100%; }
 
 /* one button style across the site: a rounded rectangle like the cards, electric orange */

@@ -219,10 +219,10 @@
     const vw = innerWidth, vh = innerHeight;
     cells.forEach((c, i) => gsap.set(c, {
       x: gsap.utils.random(-vw * 0.32, vw * 0.32), y: gsap.utils.random(-vh * 0.3, vh * 0.3),
-      scale: gsap.utils.random(0.55, 0.85), autoAlpha: 0, zIndex: i === 4 ? 2 : 1
+      scale: gsap.utils.random(0.55, 0.85), autoAlpha: 0, zIndex: i === 4 ? 2 : 1, force3D: false
     }));
     const order = gsap.utils.shuffle(cells.filter((c) => c !== mid)).concat(mid);
-    const tl = gsap.timeline();
+    const tl = gsap.timeline({ defaults: { force3D: false } });
     tl.to(order, { autoAlpha: 1, duration: 0.12, stagger: 0.11, ease: "none" }, 0.15)
       .to(cells, { x: 0, y: 0, scale: 1, duration: 0.9, ease: "expo.inOut", stagger: 0.015 }, "+=0.2")
       .add(() => {
@@ -232,8 +232,8 @@
         const g = grid.getBoundingClientRect();
         const ox = r.left + r.width / 2 - g.left, oy = r.top + r.height / 2 - g.top;
         const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
-        gsap.set(grid, { transformOrigin: `${ox}px ${oy}px` });
-        gsap.timeline()
+        gsap.set(grid, { transformOrigin: `${ox}px ${oy}px`, force3D: false });
+        gsap.timeline({ defaults: { force3D: false } })
           .to(grid, { x: dx, y: dy, scale: k, duration: 1.1, ease: "expo.inOut" })
           .add(() => { root.classList.remove("intro"); heroIn(); }, 0.75)
           .to(pz, { autoAlpha: 0, duration: 0.35, ease: "power1.out", onComplete: () => pz.remove() }, 0.85);
