@@ -6,7 +6,7 @@
     : { copied: "Email address copied", kickOff: "Kick-off" };
 
   // ---------- No single word on the last line: bind the last two words ----------
-  document.querySelectorAll("main p, main li, main dd, main h2, main h3, .hero-meta span, footer p").forEach((el) => {
+  document.querySelectorAll("main p, main li, main dd, main h2, main h3, .hero-title, .hero-sub, .report-notes li, footer p").forEach((el) => {
     if (el.matches("[data-reveal-words]")) return;
     const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const nodes = []; let n;
@@ -17,6 +17,46 @@
     if (words.length < 3) return;
     if (/\S\s+\S+\s*$/.test(last.data)) last.data = last.data.replace(/\s+(\S+\s*)$/, "\u00a0$1");
   });
+
+  // ---------- Contact form: sent in the background, the answer shows under the button ----------
+  const form = document.querySelector(".contact-form");
+  if (form) {
+    const sr = document.documentElement.lang.startsWith("sr");
+    const msg = sr
+      ? { missing: "Popunite ime, mejl i poruku.", email: "Proverite mejl adresu.", sending: "Šaljem…", ok: "Hvala! Poruka je poslata, Mladen će vam se javiti.", fail: "Poruka nije poslata. Pišite direktno na mladen@narandzic.com." }
+      : { missing: "Please fill in your name, email and message.", email: "Please check the email address.", sending: "Sending…", ok: "Thank you! Your message has been sent and Mladen will get back to you.", fail: "The message was not sent. Please write directly to mladen@narandzic.com." };
+    const status = form.querySelector(".cf-status");
+    const btn = form.querySelector(".cf-send");
+    const say = (text, err) => { status.textContent = text; status.classList.toggle("is-error", !!err); };
+    form.addEventListener("input", (e) => { if (e.target.getAttribute("aria-invalid")) e.target.removeAttribute("aria-invalid"); });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const bad = [...form.querySelectorAll("[required]")].filter((f) => !f.value.trim() || (f.type === "email" && !f.checkValidity()));
+      form.querySelectorAll("[aria-invalid]").forEach((f) => f.removeAttribute("aria-invalid"));
+      if (bad.length) {
+        bad.forEach((f) => f.setAttribute("aria-invalid", "true"));
+        bad[0].focus();
+        const onlyEmail = bad.length === 1 && bad[0].type === "email" && bad[0].value.trim();
+        say(onlyEmail ? msg.email : msg.missing, true);
+        return;
+      }
+      if (form.elements._honey.value) return;
+      const data = Object.fromEntries(new FormData(form));
+      delete data._honey;
+      data._subject = (sr ? "Upit sa sajta: " : "Website enquiry: ") + data.name + (data.club ? ", " + data.club : "");
+      data._template = "table";
+      data._replyto = data.email;
+      btn.disabled = true;
+      say(msg.sending);
+      fetch("https://formsubmit.co/ajax/mladen@narandzic.com", {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data)
+      })
+        .then((r) => r.json().then((j) => { if (!r.ok || String(j.success) !== "true") throw new Error(j.message || r.status); }))
+        .then(() => { form.reset(); say(msg.ok); })
+        .catch(() => say(msg.fail, true))
+        .finally(() => { btn.disabled = false; });
+    });
+  }
 
   const nav = document.querySelector(".nav");
   const toggle = document.querySelector(".nav-toggle");
@@ -122,103 +162,83 @@
 
   const mm = gsap.matchMedia();
 
-  // ---------- Hero intro ----------
-  // Starts only when the font, the photo and the page itself are ready (1.5 s at most), so nothing loads mid-animation.
-  // While it plays, a busy moment slows the motion down for a frame instead of making it skip ahead.
-  const photo = document.querySelector(".hero-photo");
+  // ---------- Hero intro: "portfolio zoom" ----------
+  // Small analysis frames (pitch, heat map, pass network, shot map...) pop up around the screen,
+  // line up in a grid, and the middle frame, a small copy of the hero, zooms in until it is the hero.
+  // Plays once per visit; with reduced motion or on a repeat visit the hero simply appears.
+  const F = "#0b4a35", D = "#083827", C = "#efe7d6", O = "#ff5a10";
+  const pitch = (bg, ln) => `<rect width="160" height="100" fill="${bg}"/><g fill="none" stroke="${ln}" stroke-width="1.2" opacity=".55"><rect x="6" y="6" width="148" height="88"/><line x1="80" y1="6" x2="80" y2="94"/><circle cx="80" cy="50" r="13"/><rect x="6" y="28" width="22" height="44"/><rect x="132" y="28" width="22" height="44"/></g>`;
+  const tiles = [
+    // pass network
+    `${pitch(F, C)}<g stroke="${C}" stroke-width="1.6" opacity=".8"><path d="M30 50L56 28L56 72L30 50M56 28L92 40L56 72M92 40L92 66L56 72M92 40L120 30M92 66L122 72"/></g><g fill="${C}"><circle cx="30" cy="50" r="4"/><circle cx="56" cy="28" r="5"/><circle cx="56" cy="72" r="4"/><circle cx="92" cy="40" r="6"/><circle cx="92" cy="66" r="4"/><circle cx="120" cy="30" r="4"/><circle cx="122" cy="72" r="4"/></g>`,
+    // heat map
+    `<defs><filter id="pzb"><feGaussianBlur stdDeviation="7"/></filter></defs>${pitch(D, C)}<g filter="url(#pzb)"><circle cx="100" cy="34" r="16" fill="${O}" opacity=".8"/><circle cx="118" cy="44" r="12" fill="${O}" opacity=".6"/><circle cx="70" cy="64" r="14" fill="${C}" opacity=".45"/><circle cx="44" cy="40" r="10" fill="${C}" opacity=".3"/></g>`,
+    // stats bars
+    `<rect width="160" height="100" fill="${C}"/><g font-family="Archivo, sans-serif" font-weight="700" font-size="7" fill="${F}"><text x="12" y="20">BUILD-UP</text><text x="12" y="44">HIGH PRESS</text><text x="12" y="68">TRANSITIONS</text></g><g fill="${F}"><rect x="12" y="24" width="96" height="7" rx="2"/><rect x="12" y="48" width="64" height="7" rx="2"/><rect x="12" y="72" width="118" height="7" rx="2"/></g><rect x="108" y="24" width="40" height="7" rx="2" fill="${F}" opacity=".25"/><rect x="76" y="48" width="72" height="7" rx="2" fill="${F}" opacity=".25"/>`,
+    // formation 4-3-3
+    `${pitch(F, C)}<g fill="${C}">${[[20,50],[42,20],[42,40],[42,60],[42,80],[70,32],[66,50],[70,68],[104,22],[110,50],[104,78]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5"/>`).join("")}</g><g fill="none" stroke="${C}" stroke-width="1.6">${[[132,34],[132,66],[140,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join("")}</g>`,
+    // the hero, in small: copy on the left, three report sheets and Mladen on the right
+    `<rect width="160" height="100" fill="${F}"/><rect x="12" y="30" width="50" height="7" fill="${C}"/><rect x="12" y="40" width="42" height="7" fill="${C}"/><rect x="12" y="50" width="46" height="7" fill="${O}"/><rect x="12" y="64" width="54" height="3" fill="${C}" opacity=".6"/><rect x="12" y="72" width="24" height="7" rx="2" fill="${O}"/><g fill="${C}"><rect x="78" y="14" width="34" height="46" rx="2" transform="rotate(-8 95 37)"/><rect x="100" y="10" width="34" height="46" rx="2"/><rect x="122" y="14" width="34" height="46" rx="2" transform="rotate(8 139 37)"/></g><path d="M104 100c0-18 6-26 14-26s14 8 14 26z" fill="${D}"/><circle cx="118" cy="64" r="9" fill="#d9b8a0"/>`,
+    // shot map
+    `${pitch(D, C)}<g fill="${O}">${[[128,40],[136,52],[124,60],[140,46],[118,48]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%2?3:4.5}"/>`).join("")}</g><g fill="none" stroke="${C}" stroke-width="1.4">${[[112,30],[110,70],[130,72]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5"/>`).join("")}</g>`,
+    // match timeline
+    `<rect width="160" height="100" fill="${D}"/>${[22,40,58,76].map((y,r)=>`<rect x="12" y="${y}" width="136" height="9" rx="2" fill="${F}"/>` + [18,52,90,120].map((x,i)=>`<rect x="${x + r*6}" y="${y}" width="${8 + ((r+i)%3)*5}" height="9" rx="1" fill="${(r+i)%2?C:O}" opacity="${(r+i)%2?.85:1}"/>`).join("")).join("")}<line x1="96" y1="16" x2="96" y2="90" stroke="${C}" stroke-width="1.4"/>`,
+    // corner routine
+    `${pitch(F, C)}<g fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"><path d="M152 8Q130 20 136 46"/><path d="M120 34L132 42" stroke="${C}"/><path d="M118 60Q126 54 134 50" stroke="${C}"/></g><g fill="${C}"><circle cx="120" cy="34" r="3.5"/><circle cx="118" cy="60" r="3.5"/><circle cx="138" cy="50" r="3"/></g>`,
+    // pressing zone
+    `${pitch(C, F)}<rect x="96" y="10" width="44" height="34" rx="3" fill="${O}" opacity=".25"/><g fill="${F}">${[[104,22],[126,30],[110,60],[86,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join("")}</g><g fill="none" stroke="${F}" stroke-width="1.6"><circle cx="118" cy="22" r="4"/><circle cx="132" cy="48" r="4"/></g><path d="M86 40Q100 30 112 24" fill="none" stroke="${O}" stroke-width="2"/>`
+  ];
+
+  // the dossier fans out and its bars and arrows draw on a CSS loop; nothing to run here
+  const runHeroLoop = () => {};
+
+  const heroIn = () => gsap.timeline({ defaults: { ease: "power3.out" } })
+    .from(".nav", { y: -20, autoAlpha: 0, duration: 0.7, clearProps: "transform" }, 0)
+    .from(".hero-title span", { yPercent: 40, autoAlpha: 0, duration: 0.9, stagger: 0.12 }, 0.05)
+    .from(".hero-sub, .hero-cta, .hero-list", { y: 22, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0.25)
+    .from(".dossier .dz", { y: 80, autoAlpha: 0, duration: 1, stagger: 0.12, ease: "expo.out" }, 0.15)
+    .from(".profile", { y: 90, autoAlpha: 0, duration: 1.1, ease: "expo.out" }, 0.45);
+
   const quiet = (p) => Promise.resolve(p).catch(() => {});
-  const loaded = new Promise((r) => document.readyState === "complete" ? r() : window.addEventListener("load", r, { once: true }));
-  Promise.race([
-    Promise.all([quiet(document.fonts.load('800 100px "Archivo"', "MLADENRŽIĆ")), quiet(photo.decode()), loaded]),
-    new Promise((r) => setTimeout(r, 1500))
-  ]).then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))).then(() => {
-    // the fallback in <head> has already shown the hero: leave it, do not hide it again
-    const intro = root.classList.contains("intro");
-    root.classList.remove("intro");
-    gsap.ticker.lagSmoothing(intro ? 50 : 0, 17);
-    if (intro) {
-    const lines = gsap.utils.toArray(".hero-line");
-    let chars = [];
-    if (window.SplitText) {
-      lines.forEach((line) => {
-        const split = new SplitText(line, { type: "chars", charsClass: "char" });
-        split.chars.forEach((c) => {
-          const mask = document.createElement("span");
-          mask.className = "char-mask";
-          c.parentNode.insertBefore(mask, c);
-          mask.appendChild(c);
-        });
-        chars.push(split.chars);
-      });
-    }
-
-    const pitch = gsap.utils.toArray(".hero-pitch .draw").filter((el) => el.closest("svg").getClientRects().length);
-    pitch.forEach((el) => {
-      const len = el.getTotalLength();
-      gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
-    });
-
-    const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" }, onComplete: () => gsap.ticker.lagSmoothing(0) });
-    tl.to(pitch, { strokeDashoffset: 0, duration: 1.6, ease: "power2.inOut", stagger: 0.15 }, 0)
-      .from(".hero-pitch .spot", { scale: 0, transformOrigin: "50% 50%", duration: 0.5 }, 0.9);
-    chars.forEach((set, i) => {
-      tl.from(set, { yPercent: 110, duration: 1.1, stagger: 0.045,
-        onComplete: () => lines[i].classList.add("is-revealed") }, 0.15 + i * 0.25);
-    });
-    // Photo rises softly. It moves on y; the scroll effect below uses yPercent,
-    // so the two never fight over the same value (that made the photo jump on the first scroll).
-    const photoIn = gsap.timeline({ paused: true, delay: 0.25 })
-      .fromTo(photo, { y: 64, scale: 0.965, transformOrigin: "50% 100%" }, { y: 0, scale: 1, duration: 2, ease: "power3.out" }, 0)
-      .fromTo(photo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.3, ease: "sine.out" }, 0);
-    tl.from(".hero-foot > *, .hero-scroll", { y: 20, autoAlpha: 0, duration: 0.9, stagger: 0.1 }, 1.0)
-      .from(".nav", { y: -20, autoAlpha: 0, duration: 0.8, clearProps: "transform" }, 0.9);
-    // everything is set up and painted in its first position; start on a clean frame
-    requestAnimationFrame(() => requestAnimationFrame(() => { tl.play(); photoIn.play(); }));
-    }
-
-    // Phone: a short attacking move plays on loop across the half-pitch
-    mm.add("(max-width: 860px)", () => {
-      const svg = document.querySelector(".hero-pitch--mobile");
-      if (!svg) return;
-      const ball = svg.querySelector(".ball");
-      const lines = gsap.utils.toArray(svg.querySelectorAll(".passes line"));
-      const pts = [[60, 232], [150, 182], [290, 202], [214, 98]];
-      const figures = svg.querySelectorAll(".mates circle, .opp circle");
-      const collapse = () => lines.forEach((l, i) => gsap.set(l, { attr: { x2: pts[i][0], y2: pts[i][1] } }));
-
-      // ball and players appear together
-      collapse();
-      gsap.set(ball, { x: pts[0][0], y: pts[0][1], autoAlpha: 0 });
-      if (intro) gsap.from(figures, { scale: 0, transformOrigin: "50% 50%", duration: 0.5, stagger: 0.06, ease: "back.out(2)", delay: 1.2 });
-      gsap.to(ball, { autoAlpha: 1, duration: 0.4, delay: 1.2 });
-
-      // each pass: the ball travels and its dashed line grows behind it; all lines stay until the move ends
-      const loop = gsap.timeline({ repeat: -1, repeatDelay: 0.8, delay: 2.2 });
-      loop.add(() => {}).set(lines, { autoAlpha: 1 });
-      for (let i = 1; i < pts.length; i++) {
-        loop.to(ball, { x: pts[i][0], y: pts[i][1], duration: 0.7, ease: "power2.inOut" }, ">0.35")
-            .to(lines[i - 1], { attr: { x2: pts[i][0], y2: pts[i][1] }, duration: 0.7, ease: "power2.inOut" }, "<");
-      }
-      loop.to([lines, ball], { autoAlpha: 0, duration: 0.5 }, "+=1.4")
-          .add(collapse)
-          .set(ball, { x: pts[0][0], y: pts[0][1] })
-          .to(ball, { autoAlpha: 1, duration: 0.3 });
-      // opponents shift across as the ball travels
-      const opp = gsap.to(svg.querySelectorAll(".opp circle"), {
-        x: 14, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.15
-      });
-      return () => { loop.kill(); opp.kill(); };
-    });
-
-    // Scroll: name lines drift apart, photo sinks slower than the page
-    mm.add("(min-width: 861px)", () => {
-      const st = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
-      gsap.to(".hero-line--back", { xPercent: -14, scrollTrigger: st });
-      gsap.to(".hero-line--front", { xPercent: 14, scrollTrigger: st });
-      gsap.fromTo(".hero-photo", { yPercent: 0 }, { yPercent: 10, ease: "none", immediateRender: false, scrollTrigger: st });
-      gsap.to(".hero-pitch", { scale: 1.15, transformOrigin: "50% 62%", scrollTrigger: st });
-    });
-  });
+  const fontReady = quiet(document.fonts.load('800 80px "Archivo"', "KNOW"));
+  const firstVisit = (() => { try { const seen = sessionStorage.getItem("pz"); sessionStorage.setItem("pz", "1"); return !seen; } catch (e) { return true; } })();
+  const intro = root.classList.contains("intro");
+  if (!intro) { runHeroLoop(); }
+  else if (!firstVisit) {
+    Promise.race([fontReady, new Promise((r) => setTimeout(r, 1200))]).then(() => { root.classList.remove("intro"); heroIn(); });
+  } else playZoom();
+  function playZoom() {
+    const pz = document.createElement("div");
+    pz.className = "pz";
+    pz.setAttribute("aria-hidden", "true");
+    pz.innerHTML = `<div class="pz-grid">${tiles.map((t) => `<div class="pz-tile"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">${t}</svg></div>`).join("")}</div>`;
+    document.body.appendChild(pz);
+    const grid = pz.querySelector(".pz-grid");
+    const cells = gsap.utils.toArray(pz.querySelectorAll(".pz-tile"));
+    const mid = cells[4];
+    const vw = innerWidth, vh = innerHeight;
+    cells.forEach((c, i) => gsap.set(c, {
+      x: gsap.utils.random(-vw * 0.32, vw * 0.32), y: gsap.utils.random(-vh * 0.3, vh * 0.3),
+      scale: gsap.utils.random(0.55, 0.85), autoAlpha: 0, zIndex: i === 4 ? 2 : 1
+    }));
+    const order = gsap.utils.shuffle(cells.filter((c) => c !== mid)).concat(mid);
+    const tl = gsap.timeline();
+    tl.to(order, { autoAlpha: 1, duration: 0.12, stagger: 0.11, ease: "none" }, 0.15)
+      .to(cells, { x: 0, y: 0, scale: 1, duration: 0.9, ease: "expo.inOut", stagger: 0.015 }, "+=0.2")
+      .add(() => {
+        // zoom so that the middle frame covers the whole screen
+        const r = mid.getBoundingClientRect();
+        const k = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.02;
+        const g = grid.getBoundingClientRect();
+        const ox = r.left + r.width / 2 - g.left, oy = r.top + r.height / 2 - g.top;
+        const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
+        gsap.set(grid, { transformOrigin: `${ox}px ${oy}px` });
+        gsap.timeline()
+          .to(grid, { x: dx, y: dy, scale: k, duration: 1.1, ease: "expo.inOut" })
+          .add(() => { root.classList.remove("intro"); heroIn(); }, 0.75)
+          .to(pz, { autoAlpha: 0, duration: 0.35, ease: "power1.out", onComplete: () => pz.remove() }, 0.85);
+      }, "+=0.25");
+  }
 
   // ---------- About: words light up while reading ----------
   const lead = document.querySelector("[data-reveal-words]");

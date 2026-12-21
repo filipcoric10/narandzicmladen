@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mladen Narandžić · Football Analyst &amp; Assistant Coach</title>
   <meta name="description" content="Mladen Narandžić, football analyst from Serbia. Opponent scouting, video analysis and performance reports for coaching staffs.">
-  <meta name="theme-color" content="#0d1a14">
+  <meta name="theme-color" content="#0b4a35">
   <link rel="canonical" href="https://narandzicmladenanalysis.online/">
   <link rel="alternate" hreflang="en" href="https://narandzicmladenanalysis.online/">
   <link rel="alternate" hreflang="sr-Latn" href="https://narandzicmladenanalysis.online/sr/">
@@ -26,15 +26,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" type="image/avif" href="assets/mladen-cutout.avif" fetchpriority="high">
   <!-- keep the hero hidden until its intro can start; if scripts are slow or blocked, show it anyway -->
   <script>
     (function (c) {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       c.add("intro");
-      setTimeout(function () { c.remove("intro"); }, 3500);
+      setTimeout(function () { c.remove("intro"); }, 6000);
     })(document.documentElement.classList);
   </script>
+  <link rel="preload" as="image" type="image/avif" href="assets/mladen-cutout.avif">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -61,63 +61,49 @@
   </nav>
 
   <header class="hero" id="top">
-    <svg class="hero-pitch" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <line class="draw" x1="0" y1="560" x2="1440" y2="560"/>
-      <circle class="draw" cx="720" cy="560" r="300"/>
-      <circle class="spot" cx="720" cy="560" r="6"/>
-    </svg>
-    <!-- phone: portrait half-pitch with a short attacking move -->
-    <svg class="hero-pitch hero-pitch--mobile" viewBox="0 0 400 860" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-      <g class="lines">
-        <rect class="draw" x="70" y="-4" width="260" height="150"/>
-        <rect class="draw" x="140" y="-4" width="120" height="58"/>
-        <path class="draw" d="M150 146a62 62 0 0 0 100 0"/>
-        <line class="draw" x1="0" y1="640" x2="400" y2="640"/>
-        <circle class="draw" cx="200" cy="640" r="92"/>
-        <circle class="spot" cx="200" cy="104" r="3"/>
-        <circle class="spot" cx="200" cy="640" r="4"/>
-      </g>
-      <g class="passes">
-        <line x1="60" y1="232" x2="150" y2="182"/>
-        <line x1="150" y1="182" x2="290" y2="202"/>
-        <line x1="290" y1="202" x2="214" y2="98"/>
-      </g>
-      <g class="opp">
-        <circle cx="120" cy="146" r="8"/><circle cx="235" cy="160" r="8"/>
-        <circle cx="320" cy="168" r="8"/><circle cx="178" cy="84" r="8"/>
-      </g>
-      <g class="mates">
-        <circle cx="60" cy="232" r="8"/><circle cx="150" cy="182" r="8"/>
-        <circle cx="290" cy="202" r="8"/><circle cx="214" cy="98" r="8"/>
-      </g>
-      <g class="ball" transform="translate(60 232)"><text x="0" y="0">⚽</text></g>
-    </svg>
-
-    <h1 class="hero-name" aria-label="Mladen Narandžić">
-      <span class="hero-line hero-line--back" aria-hidden="true">Mladen</span>
-      <span class="hero-line hero-line--front" aria-hidden="true">Narandžić</span>
-    </h1>
-
-    <picture>
-      <source type="image/avif" srcset="assets/mladen-cutout.avif">
-      <img class="hero-photo" src="assets/mladen-cutout.png" width="762" height="1100"
-         alt="Portrait of Mladen Narandžić" fetchpriority="high">
-    </picture>
-
-    <div class="hero-foot">
-      <p class="hero-meta hero-tagline">
-        <span>Opponent scouting · Video analysis</span>
-        <span>Match preparation for coaching staffs</span>
-      </p>
-      <div class="hero-meta hero-role">
-        <span>Football analyst</span>
-        <span>Obrenovac · Serbia</span>
+    <div class="hero-copy">
+      <h1 class="hero-title"><span class="hero-title-a">Know your next opponent</span> <span class="hero-title-b">before kickoff</span></h1>
+      <p class="hero-sub">I analyse opponents and your own matches for coaching staffs in youth and senior football. You get video clips and a short report that your players can follow on matchday.</p>
+      <div class="hero-cta">
+        <a class="hero-btn" href="#contact">Request an analysis</a>
+        <a class="hero-link" href="#samples">See samples</a>
       </div>
+      <ul class="hero-list"><li>Opponent scouting</li><li>Video analysis</li><li>Match plan for your staff</li></ul>
     </div>
 
-    <a class="hero-scroll" href="#about" aria-label="Scroll to About">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v15m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
+    <div class="hero-stage">
+      <div class="dossier" aria-hidden="true">
+        <div class="dz-col">
+        <div class="dz dz--1"><div class="sheet">
+          <p class="sh-head"><strong>Opponent report</strong><span>Example</span></p>
+          <p class="sh-sub">Shape in possession · 4-2-3-1</p>
+          <svg class="sh-pitch" viewBox="0 0 200 120"><g class="ln"><rect x="2" y="2" width="196" height="116"/><line x1="100" y1="2" x2="100" y2="118"/><circle cx="100" cy="60" r="16"/><rect x="2" y="32" width="24" height="56"/><rect x="174" y="32" width="24" height="56"/></g><path class="arr" pathLength="1" d="M60.9 42.1Q64 35 63.1 27.5"/><path class="arr" pathLength="1" d="M69.1 24.7Q84 28 94.9 40.1"/><path class="arr" pathLength="1" d="M105.4 40.7Q120 30 130.6 28.9"/><path class="arr" pathLength="1" d="M140.4 30.5Q160 38 167.6 55.9"/><g class="own"><circle cx="28" cy="60.0" r="5"/><circle cx="64" cy="21.599999999999998" r="5"/><circle cx="60" cy="48.0" r="5"/><circle cx="60" cy="72.0" r="5"/><circle cx="64" cy="98.39999999999999" r="5"/><circle cx="100" cy="43.199999999999996" r="5"/><circle cx="100" cy="76.8" r="5"/><circle cx="136" cy="26.4" r="5"/><circle cx="140" cy="60.0" r="5"/><circle cx="136" cy="93.6" r="5"/><circle cx="172" cy="60.0" r="5"/></g></svg>
+          <p class="sh-foot">Build-up mostly down their left side</p>
+        </div></div>
+        <div class="dz dz--2"><div class="sheet">
+          <p class="sh-head"><strong>Pressing &amp; build-up</strong><span>Example</span></p>
+          <ul class="sh-bars"><li><span>Build-up left</span><b>62%</b><i style="--w:62%"></i></li><li><span>Build-up right</span><b>24%</b><i style="--w:24%"></i></li><li><span>Long balls</span><b>14%</b><i style="--w:14%"></i></li></ul>
+          <p class="sh-sub">Press triggers</p>
+          <p class="sh-chips"><em>Back pass</em><em>Throw-in</em><em>Keeper</em></p>
+        </div></div>
+        </div>
+        <div class="dz dz--3"><div class="sheet">
+          <p class="sh-head"><strong>Match plan</strong><span>Example</span></p>
+          <ol class="sh-points"><li>Press their left back on goal kicks</li><li>Switch play early to the right</li><li>Track their No. 10 between the lines</li></ol>
+          <p class="sh-sub">Clips for the team talk</p>
+          <ul class="sh-clips"><li>12' Build-up</li><li>27' Switch of play</li><li>31' Run behind</li></ul>
+        </div></div>
+      </div>
+      <figure class="profile">
+        <p class="sh-head"><strong>Mladen Narandžić</strong><span>Analyst · Obrenovac, Serbia</span></p>
+        <picture class="profile-photo">
+          <source type="image/avif" srcset="assets/mladen-cutout.avif">
+          <img class="hero-photo" src="assets/mladen-cutout.png" width="762" height="1100" alt="Mladen Narandžić, football analyst" fetchpriority="high">
+        </picture>
+        <figcaption><span>Football analyst</span><em>UEFA C licence</em></figcaption>
+      </figure>
+    </div>
+
   </header>
 
   <main id="main">
@@ -401,7 +387,7 @@
           <figcaption><span class="quote-name">Đorđe Radonjić</span><span class="quote-role">Coach, FK Zemun U19</span></figcaption>
         </figure>
         <figure class="quote">
-          <svg class="quote-sketch quote-sketch--level" viewBox="0 0 540 290" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="lv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be0b8" stop-opacity=".42"/><stop offset="1" stop-color="#9be0b8" stop-opacity="0"/></linearGradient></defs><path class="rule" d="M0 50H540M0 110H540M0 230H540"/><path class="zone above" d="M214 170C292 138 338 72 436 58V170z"/><path class="level" d="M0 170H540"/><path class="ink curve" pathLength="1" d="M0 226C92 224 146 198 214 170S338 72 436 58"/><g class="man"><g class="pop"><circle class="tip-halo" cx="436" cy="58" r="17"/><circle class="tip" cx="436" cy="58" r="7.5"/></g></g></svg>
+          <svg class="quote-sketch quote-sketch--level" viewBox="0 0 540 290" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="lv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe7d6" stop-opacity=".42"/><stop offset="1" stop-color="#efe7d6" stop-opacity="0"/></linearGradient></defs><path class="rule" d="M0 50H540M0 110H540M0 230H540"/><path class="zone above" d="M214 170C292 138 338 72 436 58V170z"/><path class="level" d="M0 170H540"/><path class="ink curve" pathLength="1" d="M0 226C92 224 146 198 214 170S338 72 436 58"/><g class="man"><g class="pop"><circle class="tip-halo" cx="436" cy="58" r="17"/><circle class="tip" cx="436" cy="58" r="7.5"/></g></g></svg>
           <blockquote><p>Top-class, professional analysis, <span class="pen pen--line">well above the level of the competition</span> it was used for.</p></blockquote>
           <figcaption><span class="quote-name">Dragan Radojević</span><span class="quote-role">Coach, FK Zvezdara (Serbian League Belgrade)</span></figcaption>
         </figure>
@@ -413,6 +399,21 @@
       <div class="contact-main">
         <h2 id="contact-title">Need an analyst for the coming season?</h2>
         <p class="contact-intro">Tell me who you play next and what you want to know about them. We can take it from there.</p>
+<form class="contact-form" action="https://formsubmit.co/mladen@narandzic.com" method="POST" novalidate>
+          <input type="text" name="_honey" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="cf-grid">
+            <div class="cf-field"><label for="cf-name">Name</label><input id="cf-name" name="name" type="text" autocomplete="name" required></div>
+            <div class="cf-field"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" required></div>
+            <div class="cf-field cf-wide"><label for="cf-club">Club and role</label><input id="cf-club" name="club" type="text" autocomplete="organization" aria-describedby="cf-club-help"><span class="cf-help" id="cf-club-help">For example: FK Mačva U19, head coach</span></div>
+            <div class="cf-field cf-wide"><label for="cf-msg">Message</label><textarea id="cf-msg" name="message" rows="4" required aria-describedby="cf-msg-help"></textarea><span class="cf-help" id="cf-msg-help">Who you play next, when, and what you want to know about them.</span></div>
+          </div>
+          <div class="cf-foot">
+            <button class="cf-send" type="submit">Send message</button>
+            <p class="cf-note">Your message goes straight to Mladen’s inbox.</p>
+          </div>
+          <p class="cf-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="contact-or">Or reach me directly</p>
         <ul class="contact-list">
           <li class="contact-row">
             <span class="contact-label">Email</span>
