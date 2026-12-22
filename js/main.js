@@ -164,21 +164,28 @@
 
   // ---------- Hero intro: "portfolio zoom" ----------
   // Small analysis frames (pitch, heat map, pass network, shot map...) pop up around the screen,
-  // line up in a grid, and the middle frame, a small copy of the hero, zooms in until it is the hero.
+  // line up in a grid, and the middle frame, the heat map, zooms in until the hero takes over.
   // Plays once per visit; with reduced motion or on a repeat visit the hero simply appears.
   const F = "#0b4a35", D = "#083827", C = "#efe7d6", O = "#ff5a10";
   const pitch = (bg, ln) => `<rect width="160" height="100" fill="${bg}"/><g fill="none" stroke="${ln}" stroke-width="1.2" opacity=".55"><rect x="6" y="6" width="148" height="88"/><line x1="80" y1="6" x2="80" y2="94"/><circle cx="80" cy="50" r="13"/><rect x="6" y="28" width="22" height="44"/><rect x="132" y="28" width="22" height="44"/></g>`;
+  // heat map spots: x, y, radius, colour, opacity from the centre out (gradients, not a blur filter, so the zoom stays smooth)
+  const heat = [
+      [100, 34, 36, O, [0.741, 0.709, 0.605, 0.435, 0.247, 0.106, 0.033, 0.007, 0]],
+      [118, 44, 32, O, [0.462, 0.43, 0.342, 0.226, 0.121, 0.051, 0.016, 0.004, 0]],
+      [70, 64, 34, C, [0.389, 0.367, 0.302, 0.207, 0.114, 0.048, 0.015, 0.003, 0]],
+      [44, 40, 30, C, [0.192, 0.177, 0.137, 0.088, 0.046, 0.019, 0.006, 0.002, 0]]
+  ];
   const tiles = [
     // pass network
-    `${pitch(F, C)}<g stroke="${C}" stroke-width="1.6" opacity=".8"><path d="M30 50L56 28L56 72L30 50M56 28L92 40L56 72M92 40L92 66L56 72M92 40L120 30M92 66L122 72"/></g><g fill="${C}"><circle cx="30" cy="50" r="4"/><circle cx="56" cy="28" r="5"/><circle cx="56" cy="72" r="4"/><circle cx="92" cy="40" r="6"/><circle cx="92" cy="66" r="4"/><circle cx="120" cy="30" r="4"/><circle cx="122" cy="72" r="4"/></g>`,
-    // heat map
-    `<defs><filter id="pzb"><feGaussianBlur stdDeviation="7"/></filter></defs>${pitch(D, C)}<g filter="url(#pzb)"><circle cx="100" cy="34" r="16" fill="${O}" opacity=".8"/><circle cx="118" cy="44" r="12" fill="${O}" opacity=".6"/><circle cx="70" cy="64" r="14" fill="${C}" opacity=".45"/><circle cx="44" cy="40" r="10" fill="${C}" opacity=".3"/></g>`,
-    // stats bars
-    `<rect width="160" height="100" fill="${C}"/><g font-family="Archivo, sans-serif" font-weight="700" font-size="7" fill="${F}"><text x="12" y="20">BUILD-UP</text><text x="12" y="44">HIGH PRESS</text><text x="12" y="68">TRANSITIONS</text></g><g fill="${F}"><rect x="12" y="24" width="96" height="7" rx="2"/><rect x="12" y="48" width="64" height="7" rx="2"/><rect x="12" y="72" width="118" height="7" rx="2"/></g><rect x="108" y="24" width="40" height="7" rx="2" fill="${F}" opacity=".25"/><rect x="76" y="48" width="72" height="7" rx="2" fill="${F}" opacity=".25"/>`,
+    `${pitch(F, C)}<g fill="none" stroke="${C}" stroke-width="1.6" opacity=".8"><path d="M30 50L56 28L56 72L30 50M56 28L92 40L56 72M92 40L92 66L56 72M92 40L120 30M92 66L122 72"/></g><g fill="${C}"><circle cx="30" cy="50" r="4"/><circle cx="56" cy="28" r="5"/><circle cx="56" cy="72" r="4"/><circle cx="92" cy="40" r="6"/><circle cx="92" cy="66" r="4"/><circle cx="120" cy="30" r="4"/><circle cx="122" cy="72" r="4"/></g>`,
     // formation 4-3-3
     `${pitch(F, C)}<g fill="${C}">${[[20,50],[42,20],[42,40],[42,60],[42,80],[70,32],[66,50],[70,68],[104,22],[110,50],[104,78]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5"/>`).join("")}</g><g fill="none" stroke="${C}" stroke-width="1.6">${[[132,34],[132,66],[140,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join("")}</g>`,
+    // stats bars
+    `<rect width="160" height="100" fill="${C}"/><g font-family="Archivo, sans-serif" font-weight="700" font-size="7" fill="${F}"><text x="12" y="20">BUILD-UP</text><text x="12" y="44">HIGH PRESS</text><text x="12" y="68">TRANSITIONS</text></g><g fill="${F}"><rect x="12" y="24" width="96" height="7" rx="2"/><rect x="12" y="48" width="64" height="7" rx="2"/><rect x="12" y="72" width="118" height="7" rx="2"/></g><rect x="108" y="24" width="40" height="7" rx="2" fill="${F}" opacity=".25"/><rect x="76" y="48" width="72" height="7" rx="2" fill="${F}" opacity=".25"/>`,
     // the hero, in small: copy on the left, three report sheets and Mladen on the right
     `<rect width="160" height="100" fill="${F}"/><rect x="12" y="30" width="50" height="7" fill="${C}"/><rect x="12" y="40" width="42" height="7" fill="${C}"/><rect x="12" y="50" width="46" height="7" fill="${O}"/><rect x="12" y="64" width="54" height="3" fill="${C}" opacity=".6"/><rect x="12" y="72" width="24" height="7" rx="2" fill="${O}"/><g fill="${C}"><rect x="78" y="14" width="34" height="46" rx="2" transform="rotate(-8 95 37)"/><rect x="100" y="10" width="34" height="46" rx="2"/><rect x="122" y="14" width="34" height="46" rx="2" transform="rotate(8 139 37)"/></g><path d="M104 100c0-18 6-26 14-26s14 8 14 26z" fill="${D}"/><circle cx="118" cy="64" r="9" fill="#d9b8a0"/>`,
+    // heat map: the middle frame, the one that zooms in
+    `<defs>${heat.map(([, , , c, st], i) => `<radialGradient id="pzh${i}">${st.map((o, k) => `<stop offset="${k / 8}" stop-color="${c}" stop-opacity="${o}"/>`).join("")}</radialGradient>`).join("")}</defs>${pitch(D, C)}${heat.map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#pzh${i})"/>`).join("")}`,
     // shot map
     `${pitch(D, C)}<g fill="${O}">${[[128,40],[136,52],[124,60],[140,46],[118,48]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%2?3:4.5}"/>`).join("")}</g><g fill="none" stroke="${C}" stroke-width="1.4">${[[112,30],[110,70],[130,72]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5"/>`).join("")}</g>`,
     // match timeline
@@ -222,7 +229,8 @@
       scale: gsap.utils.random(0.55, 0.85), autoAlpha: 0, zIndex: i === 4 ? 2 : 1, force3D: false
     }));
     const order = gsap.utils.shuffle(cells.filter((c) => c !== mid)).concat(mid);
-    const tl = gsap.timeline({ defaults: { force3D: false } });
+    const pace = 1.6; // whole intro, tiles and zoom, ends in about 2.4 s
+    const tl = gsap.timeline({ defaults: { force3D: false } }).timeScale(pace);
     tl.to(order, { autoAlpha: 1, duration: 0.12, stagger: 0.11, ease: "none" }, 0.15)
       .to(cells, { x: 0, y: 0, scale: 1, duration: 0.9, ease: "expo.inOut", stagger: 0.015 }, "+=0.2")
       .add(() => {
@@ -233,7 +241,7 @@
         const ox = r.left + r.width / 2 - g.left, oy = r.top + r.height / 2 - g.top;
         const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
         gsap.set(grid, { transformOrigin: `${ox}px ${oy}px`, force3D: false });
-        gsap.timeline({ defaults: { force3D: false } })
+        gsap.timeline({ defaults: { force3D: false } }).timeScale(pace)
           .to(grid, { x: dx, y: dy, scale: k, duration: 1.1, ease: "expo.inOut" })
           .add(() => { root.classList.remove("intro"); heroIn(); }, 0.75)
           .to(pz, { autoAlpha: 0, duration: 0.35, ease: "power1.out", onComplete: () => pz.remove() }, 0.85);
